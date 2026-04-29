@@ -2,61 +2,66 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
-    public static GameManager Instance { get; private set; }
+    public static GameManager Instance;
 
-    [Header("Game State")]
     [SerializeField] private int maxLives = 3;
 
     private int currentScore;
     private int currentLives;
 
-    public int Score => currentScore;
-    public int Lives => currentLives;
+    public System.Action<int> OnScoreChanged;
+    public System.Action<int> OnLivesChanged;
 
     private void Awake()
     {
-        // Singleton: solo una instancia
-        if (Instance != null && Instance != this)
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
         {
             Destroy(gameObject);
-            return;
         }
-        Instance = this;
-
-        currentLives = maxLives;
-        currentScore = 0;
     }
 
     public void AddScore(int points)
     {
         currentScore += points;
-        Debug.Log($"Score: {currentScore}");
-        // En la Guía 8 se conectará con la UI
+        OnScoreChanged?.Invoke(currentScore);
     }
 
     public void TakeDamage()
     {
         currentLives--;
-        Debug.Log($"Lives: {currentLives}");
+        OnLivesChanged?.Invoke(currentLives);
 
         if (currentLives <= 0)
         {
-            GameOver();
+            FindFirstObjectByType<UIManager>().ShowGameOver();
         }
     }
 
-    public void ResetLives()
+    public void AddLife()
     {
-        currentLives = maxLives;
+        currentLives++;
+        OnLivesChanged?.Invoke(currentLives);
     }
-
-    private void GameOver()
+    public void InitializeGame()
     {
-        Debug.Log("GAME OVER");
-        // En la Guía 8 se mostrará pantalla de Game Over
-        // Por ahora, reiniciar posición y vidas
         currentLives = maxLives;
         currentScore = 0;
-    }
-}
 
+        OnLivesChanged?.Invoke(currentLives);
+        OnScoreChanged?.Invoke(currentScore);
+    }
+    public int GetLives()
+    {
+        return currentLives;
+    }
+    public int GetScore()
+    {
+        return currentScore;
+    }
+
+}

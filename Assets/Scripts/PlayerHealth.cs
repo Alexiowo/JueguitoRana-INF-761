@@ -29,6 +29,7 @@ public class PlayerHealth : MonoBehaviour
         if (isInvulnerable) return;
 
         // Registrar daño en el GameManager
+    
         GameManager.Instance.TakeDamage();
 
         // Iniciar iframes con parpadeo

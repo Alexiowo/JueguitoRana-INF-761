@@ -154,9 +154,19 @@ public class PlayerController : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         if (groundCheck == null) return;
-        Gizmos.color = isGrounded ? Color.green : Color.red;
-        Gizmos.DrawWireSphere(
-            groundCheck.position, groundCheckRadius
-        );
+
+        // 🔥 Verde = en suelo
+        if (isGrounded)
+            Gizmos.color = Color.green;
+
+        // 🟡 Amarillo = Coyote Time activo
+        else if (coyoteTimeCounter > 0)
+            Gizmos.color = Color.yellow;
+
+        // 🔴 Rojo = en el aire sin ayuda
+        else
+            Gizmos.color = Color.red;
+
+        Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
     }
 }
